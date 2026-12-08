@@ -70,3 +70,7 @@ cache.lookup(prompt, aspect="1:1")  # exact-input hit without generating
 
 Key = sha of (model, prompt, aspect, refs contents, seed). `force=True` regenerates.
 Post-processing (coloring, background cleanup, composition) stays in the consumer.
+
+## Docs
+
+- [Nano Banana 3](docs/nano-banana-3.md): capabilities for comics, Gemini API vs Replicate, plan.
