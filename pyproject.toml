@@ -121,8 +121,7 @@ cmd = "pytest -o addopts= -x -qq --tb=line --no-header -n auto"
 help = "Fail-fast tests: no coverage, minimal output, parallel (used by `check`)"
 
 [tool.poe.tasks.vulns]
-shell = "uvx pysentry-rs --compact . || true"
-interpreter = "bash"
+cmd = "uvx pysentry-rs --compact ."
 help = "Dependency vulnerability scan"
 
 [tool.poe.tasks.dead-code]
@@ -139,21 +138,23 @@ help = "Structural clone detection (advisory)"
 
 [tool.poe.tasks._check-parallel]
 shell = """
-  ruff check . &
-  ty check &
-  vulture src &
-  deptry . &
-  biston scan . &
-  (uvx pysentry-rs --compact . || true) &
-  wait
+  pids=()
+  ruff check . & pids+=($!)
+  ty check & pids+=($!)
+  vulture src & pids+=($!)
+  deptry . & pids+=($!)
+  biston scan . & pids+=($!)
+  uvx pysentry-rs --compact . & pids+=($!)
+  rc=0; for p in "${pids[@]}"; do wait "$p" || rc=1; done; exit $rc
 """
 interpreter = "bash"
 
 [tool.poe.tasks.check-fast]
 shell = """
-  ruff check . &
-  ty check &
-  wait
+  pids=()
+  ruff check . & pids+=($!)
+  ty check & pids+=($!)
+  rc=0; for p in "${pids[@]}"; do wait "$p" || rc=1; done; exit $rc
 """
 interpreter = "bash"
 help = "Lint + typecheck only — sub-second feedback loop"
