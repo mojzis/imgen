@@ -77,7 +77,8 @@ All outputs carry a SynthID watermark and C2PA Content Credentials.
 ## Plan for imgen
 
 1. **Replicate alias** (done) `nano-banana-3` -> `google/nano-banana-3`: refs as
-   `image_input`, `output_format: png` by default (Replicate defaults to jpg).
+   `image_input`, `output_format: png` by default (Replicate defaults to jpg, and on 2026-12-12 sent
+   JPEG bytes at a `.png` URL even for `png`; imgen converts any non-PNG output).
    `resolution`, `transparent_background` and `thinking_level` go through `options`.
    `price` is Gemini's 1K list price ($0.0336) until Replicate publishes its own.
 2. **Gemini backend** next to the Replicate one, chosen per model (for example

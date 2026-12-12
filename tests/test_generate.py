@@ -1,5 +1,8 @@
+import io
+
 import httpx
 import pytest
+from PIL import Image
 
 import imgen.client as gen_mod
 from imgen import GenerationError, generate, generate_to, have_token, prompt_note
@@ -49,8 +52,8 @@ def test_generate_resolves_model_alias(run):
 
 
 def test_generate_unwraps_list_output(run):
-    run.output = [FakeFileOutput(b"first"), FakeFileOutput(b"second")]
-    assert generate("p") == b"first"
+    run.output = [FakeFileOutput(PNG + b"first"), FakeFileOutput(PNG + b"second")]
+    assert generate("p") == PNG + b"first"
 
 
 def test_generate_fetches_url_output(run, monkeypatch):
@@ -60,11 +63,11 @@ def test_generate_fetches_url_output(run, monkeypatch):
     def fake_get(url, timeout):
         seen["url"] = url
         return httpx.Response(
-            200, content=b"from-url", request=httpx.Request("GET", url)
+            200, content=PNG + b"from-url", request=httpx.Request("GET", url)
         )
 
     monkeypatch.setattr(gen_mod.httpx, "get", fake_get)
-    assert generate("p") == b"from-url"
+    assert generate("p") == PNG + b"from-url"
     assert seen["url"] == "https://example.test/out.png"
 
 
@@ -167,3 +170,25 @@ def test_prompt_note_is_prompt_first_keyword_rest():
         prompt_note("a cat", model="m", aspect="1:1")
         == "# model: m\n# aspect: 1:1\n\na cat\n"
     )
+
+
+def _encoded(fmt: str, mode: str = "RGB") -> bytes:
+    buf = io.BytesIO()
+    Image.new(mode, (4, 3)).save(buf, fmt)
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("fmt", "mode"), [("JPEG", "RGB"), ("WEBP", "RGB"), ("JPEG", "CMYK")]
+)
+def test_generate_converts_other_formats_to_png(run, fmt, mode):
+    # Replicate's nano-banana-3 sends JPEG bytes even for output_format=png (#22).
+    run.output = FakeFileOutput(_encoded(fmt, mode))
+    with Image.open(io.BytesIO(generate("p"))) as img:
+        assert (img.format, img.size) == ("PNG", (4, 3))
+
+
+def test_generate_rejects_output_that_is_not_an_image(run):
+    run.output = FakeFileOutput(b"<html>oops</html>")
+    with pytest.raises(GenerationError, match="not an image"):
+        generate("p")

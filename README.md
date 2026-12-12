@@ -32,8 +32,10 @@ generate_to(
 ```
 
 Models: `nano-banana` (default), `nano-banana-3`, `seedream`, `flux`, `imagen-3`,
-`sdxl-lineart`, or any Replicate ref. `nano-banana-3` asks for png; its `resolution`,
-`transparent_background` and `thinking_level` go through `options`. Aliases resolve to full ids; unknown refs get the `image_input` shape.
+`sdxl-lineart`, or any Replicate ref. Aliases resolve to full ids; unknown refs get the
+`image_input` shape. Output is always PNG: other formats are converted (nano-banana-3
+sends JPEG even when asked for png). `nano-banana-3`'s `resolution`,
+`transparent_background` and `thinking_level` go through `options`.
 `price(model)` gives the USD list price per image. `options={...}` merges model-specific
 knobs into the shaped input.
 

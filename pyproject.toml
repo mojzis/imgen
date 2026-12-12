@@ -23,6 +23,7 @@ dependencies = [
     "httpx",
     "pyyaml",
     "python-dotenv",
+    "pillow>=10",
 ]
 
 [project.urls]
