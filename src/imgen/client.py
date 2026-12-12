@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import os
 import pathlib
 import time
@@ -10,6 +11,7 @@ from typing import Any
 
 import httpx
 from dotenv import find_dotenv, load_dotenv
+from PIL import Image
 
 from imgen.errors import GenerationError
 from imgen.models import DEFAULT_MODEL, resolve_model
@@ -18,6 +20,7 @@ TOKEN_VAR = "REPLICATE_API_TOKEN"  # noqa: S105 -- variable name, not a secret
 URL_TIMEOUT = 120
 API = "https://api.replicate.com/v1/"
 POLL_SECONDS = 2
+_PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 RUN_TIMEOUT = 600  # Seconds a prediction may take before we give up
 RUNNING = {"starting", "processing"}
 
@@ -89,6 +92,31 @@ def _unwrap(out: Any) -> bytes:
     return blob
 
 
+# Modes PNG can store; anything else (CMYK JPEG, YCbCr) is converted to RGB first.
+_PNG_MODES = frozenset({"1", "L", "LA", "I", "I;16", "P", "RGB", "RGBA"})
+
+
+def _as_png(blob: bytes) -> bytes:
+    """PNG bytes as they are; any other image format re-encoded as PNG.
+
+    Callers write ``.png`` files, and some models ignore ``output_format``
+    (Replicate's nano-banana-3 sends JPEG for ``png``). Re-encoding drops embedded
+    metadata (EXIF, C2PA); pixel watermarks such as SynthID stay.
+    """
+    if blob.startswith(_PNG_MAGIC):
+        return blob
+    try:
+        img = Image.open(io.BytesIO(blob))
+        img.load()
+    except OSError as e:  # UnidentifiedImageError is an OSError
+        raise GenerationError(f"model output is not an image: {e}") from e
+    with img:
+        out = img if img.mode in _PNG_MODES else img.convert("RGB")
+        buf = io.BytesIO()
+        out.save(buf, "PNG")
+    return buf.getvalue()
+
+
 def generate(  # noqa: PLR0913 -- keyword-only knobs
     prompt: str,
     *,
@@ -98,7 +126,7 @@ def generate(  # noqa: PLR0913 -- keyword-only knobs
     seed: int | None = None,
     options: dict[str, Any] | None = None,
 ) -> bytes:
-    """Generate one image and return its bytes.
+    """Generate one image and return it as PNG bytes.
 
     ``options`` is merged last into the shaped input, for model-specific knobs.
     """
@@ -112,7 +140,7 @@ def generate(  # noqa: PLR0913 -- keyword-only knobs
         out = _run(m.id, input=inp)
     except Exception as e:
         raise GenerationError(str(e)) from e
-    return _unwrap(out)
+    return _as_png(_unwrap(out))
 
 
 def prompt_note(
