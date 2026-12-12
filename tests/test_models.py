@@ -50,3 +50,21 @@ def test_price_by_substring():
 def test_alias_must_match_exactly(alias):
     with pytest.raises(ModelError, match=alias):
         resolve_model(alias)
+
+
+@pytest.mark.parametrize(
+    ("name", "expected_id"),
+    [
+        ("nano-banana-3", "google/nano-banana-3"),
+        ("google/nano-banana-3", "google/nano-banana-3"),
+        ("google/nano-banana-3:abc123", "google/nano-banana-3:abc123"),
+    ],
+)
+def test_nano_banana_3_is_its_own_model(name, expected_id):
+    m = resolve_model(name)
+    assert (m.id, m.family) == (expected_id, "nano-banana-3")
+    assert m.price == pytest.approx(0.0336)
+
+
+def test_nano_banana_still_resolves_to_v1():
+    assert resolve_model("google/nano-banana:abc123").family == "nano-banana"

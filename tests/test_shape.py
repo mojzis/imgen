@@ -78,3 +78,13 @@ def test_sdxl_lineart_ignores_refs(ref_png):
 def test_sdxl_lineart_portrait_aspect():
     inp = resolve_model("sdxl-lineart").shape("p", "2:3", [], None)
     assert (inp["width"], inp["height"]) == (683, 1024)
+
+
+def test_nano_banana_3_asks_for_png(ref_png, uri):
+    inp = resolve_model("nano-banana-3").shape("p", "3:2", [ref_png], None)
+    assert inp == {
+        "prompt": "p",
+        "aspect_ratio": "3:2",
+        "image_input": [uri],
+        "output_format": "png",
+    }

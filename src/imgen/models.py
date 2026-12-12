@@ -34,6 +34,13 @@ def shape_image_input(
     return _with_seed(inp, seed)
 
 
+def shape_image_input_png(
+    prompt: str, aspect: str, refs: Sequence[pathlib.Path], seed: int | None
+) -> dict[str, Any]:
+    """nano-banana-3: ``image_input`` refs, png out (Replicate defaults it to jpg)."""
+    return shape_image_input(prompt, aspect, refs, seed) | {"output_format": "png"}
+
+
 def shape_flux(
     prompt: str, aspect: str, refs: Sequence[pathlib.Path], seed: int | None
 ) -> dict[str, Any]:
@@ -104,9 +111,12 @@ class Model:
         return replace(self, id=model_id)
 
 
-# ``family`` is the substring matched against arbitrary model refs (versioned or not).
+# ``family`` is the substring matched against arbitrary model refs (versioned or not);
+# the longest matching family wins, so nano-banana-3 beats nano-banana.
 MODELS: tuple[Model, ...] = (
     Model("google/nano-banana", shape_image_input, 0.039, "nano-banana"),
+    # Replicate's price is unpublished (2026-12-12): Gemini's 1K list price as estimate.
+    Model("google/nano-banana-3", shape_image_input_png, 0.0336, "nano-banana-3"),
     Model("bytedance/seedream-4", shape_image_input, 0.03, "seedream"),
     Model("black-forest-labs/flux-1.1-pro", shape_flux, 0.04, "flux"),
     Model("google/imagen-3", shape_imagen, 0.05, "imagen"),
@@ -130,9 +140,9 @@ def resolve_model(name: str) -> Model:
                 return m
         known = ", ".join(m.family for m in MODELS)
         raise ModelError(f"unknown model alias {name!r} (known: {known})")
-    for m in MODELS:
-        if m.family in name:
-            return m.with_id(name)
+    matches = [m for m in MODELS if m.family in name]
+    if matches:
+        return max(matches, key=lambda m: len(m.family)).with_id(name)
     return Model(name)
 
 

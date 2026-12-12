@@ -2,7 +2,7 @@
 
 Google's image model released December 2026 (`gemini-nano-banana-3` on the Gemini API,
 `google/nano-banana-3` on Replicate). Researched 2026-12-08 for comics and comic-style
-videos. Nothing here is implemented in imgen yet; see [Plan for imgen](#plan-for-imgen).
+videos. Step 1 of the [Plan for imgen](#plan-for-imgen) (the Replicate alias) is done; the rest is not.
 
 ## Outcome
 
@@ -76,9 +76,10 @@ All outputs carry a SynthID watermark and C2PA Content Credentials.
 
 ## Plan for imgen
 
-1. **Replicate alias** `nano-banana-3` -> `google/nano-banana-3` with
-   `shape_image_input`; `resolution`, `transparent_background` and `thinking_level` go
-   through `options`. Look up the per-resolution price before setting `price`.
+1. **Replicate alias** (done) `nano-banana-3` -> `google/nano-banana-3`: refs as
+   `image_input`, `output_format: png` by default (Replicate defaults to jpg).
+   `resolution`, `transparent_background` and `thinking_level` go through `options`.
+   `price` is Gemini's 1K list price ($0.0336) until Replicate publishes its own.
 2. **Gemini backend** next to the Replicate one, chosen per model (for example
    `gemini:nano-banana-3`), token from `GEMINI_API_KEY`. httpx against the REST
    endpoint keeps the dependency list as it is.
