@@ -1,7 +1,8 @@
-"""imgen — small shared library for generating images through Replicate."""
+"""imgen — small shared library for generating images (Replicate, Gemini API)."""
 
 from importlib.metadata import version
 
+from imgen import gemini
 from imgen.cache import Cache, Entry, cache_key
 from imgen.client import generate, generate_to, have_token, prompt_note
 from imgen.errors import (
@@ -34,6 +35,7 @@ __all__ = [
     "cache_key",
     "compose",
     "data_uri",
+    "gemini",
     "generate",
     "generate_to",
     "have_token",

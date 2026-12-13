@@ -1,7 +1,7 @@
 [project]
 name = "imgen"
 version = "0.1.7"
-description = "Small shared library for generating images through Replicate"
+description = "Small shared library for generating images through Replicate and the Gemini API"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

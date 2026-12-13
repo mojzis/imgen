@@ -1,6 +1,6 @@
 # imgen
 
-Small shared library for generating images through Replicate. Package: `src/imgen/`, distributed as tagged GitHub releases (not on PyPI).
+Small shared library for generating images through Replicate and Google's Gemini API (`src/imgen/gemini.py`). Package: `src/imgen/`, distributed as tagged GitHub releases (not on PyPI).
 
 ## Commands
 

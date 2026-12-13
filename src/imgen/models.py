@@ -1,4 +1,4 @@
-"""Model registry: which Replicate model, how to shape its input, what it costs."""
+"""Model registry: which model and backend, how to shape its input, what it costs."""
 
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ from fractions import Fraction
 from typing import Any
 
 from imgen.errors import ModelError
+from imgen.gemini import MODEL_ID as GEMINI_MODEL_ID
+from imgen.gemini import shape_gemini
 from imgen.refs import data_uri
 
 Shaper = Callable[[str, str, Sequence[pathlib.Path], int | None], dict[str, Any]]
@@ -100,12 +102,16 @@ def shape_sdxl_lineart(
 
 @dataclass(frozen=True)
 class Model:
-    """A Replicate model reference plus how to talk to it."""
+    """A model reference plus how to talk to it.
+
+    ``backend`` is ``"replicate"`` or ``"gemini"`` (Google's Interactions API).
+    """
 
     id: str
     shape: Shaper = shape_image_input
     price: float = DEFAULT_PRICE
     family: str = ""
+    backend: str = "replicate"
 
     def with_id(self, model_id: str) -> Model:
         return replace(self, id=model_id)
@@ -117,6 +123,8 @@ MODELS: tuple[Model, ...] = (
     Model("google/nano-banana", shape_image_input, 0.039, "nano-banana"),
     # Replicate's price is unpublished (2026-12-12): Gemini's 1K list price as estimate.
     Model("google/nano-banana-3", shape_image_input_png, 0.0336, "nano-banana-3"),
+    # Gemini API: 1K list price; 2K $0.0504, 4K $0.113, 8K $0.34 (2026-12-08).
+    Model(GEMINI_MODEL_ID, shape_gemini, 0.0336, "gemini:nano-banana-3", "gemini"),
     Model("bytedance/seedream-4", shape_image_input, 0.03, "seedream"),
     Model("black-forest-labs/flux-1.1-pro", shape_flux, 0.04, "flux"),
     Model("google/imagen-3", shape_imagen, 0.05, "imagen"),
