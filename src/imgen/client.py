@@ -13,6 +13,7 @@ import httpx
 from dotenv import find_dotenv, load_dotenv
 from PIL import Image
 
+from imgen import gemini
 from imgen.errors import GenerationError
 from imgen.models import DEFAULT_MODEL, resolve_model
 
@@ -129,10 +130,17 @@ def generate(  # noqa: PLR0913 -- keyword-only knobs
     """Generate one image and return it as PNG bytes.
 
     ``options`` is merged last into the shaped input, for model-specific knobs.
+    Gemini models need ``GEMINI_API_KEY``, the rest ``REPLICATE_API_TOKEN``.
     """
+    m = resolve_model(model)
+    if m.backend == "gemini":
+        # Nested blocks merge, so {"response_format": {"image_size": "2K"}} keeps
+        # the aspect ratio.
+        return _gemini_png(
+            m.id, _merge(m.shape(prompt, aspect, refs, seed), options or {})
+        )
     if not have_token():
         raise GenerationError(f"{TOKEN_VAR} is not set (put it in .env)")
-    m = resolve_model(model)
     inp = m.shape(prompt, aspect, refs, seed)
     if options:
         inp.update(options)
@@ -141,6 +149,23 @@ def generate(  # noqa: PLR0913 -- keyword-only knobs
     except Exception as e:
         raise GenerationError(str(e)) from e
     return _as_png(_unwrap(out))
+
+
+def _merge(base: dict[str, Any], extra: dict[str, Any]) -> dict[str, Any]:
+    """``base`` with ``extra`` on top; nested dicts merge instead of replacing."""
+    out = dict(base)
+    for k, v in extra.items():
+        old = out.get(k)
+        out[k] = _merge(old, v) if isinstance(old, dict) and isinstance(v, dict) else v
+    return out
+
+
+def _gemini_png(model_id: str, body: dict[str, Any]) -> bytes:
+    """The last raster image of the reply, as PNG."""
+    images = gemini.pngs(gemini.interact(model_id, input=body))
+    if not images:
+        raise GenerationError("the model returned no image")
+    return _as_png(images[-1])
 
 
 def prompt_note(

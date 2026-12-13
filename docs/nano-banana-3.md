@@ -2,7 +2,7 @@
 
 Google's image model released December 2026 (`gemini-nano-banana-3` on the Gemini API,
 `google/nano-banana-3` on Replicate). Researched 2026-12-08 for comics and comic-style
-videos. Step 1 of the [Plan for imgen](#plan-for-imgen) (the Replicate alias) is done; the rest is not.
+videos. Steps 1 to 3 of the [Plan for imgen](#plan-for-imgen) are done (Replicate alias, Gemini backend, operations); cache and batch are not.
 
 ## Outcome
 
@@ -57,6 +57,7 @@ All outputs carry a SynthID watermark and C2PA Content Credentials.
   `{"type": "image", "mime_type", "data": <base64>}` parts), `generation_config`
   (`thinking_level`, `image_config.task`), `response_format` (`type: "image"`,
   `aspect_ratio`, `image_size`, `mime_type`, `background`).
+- Every REST example sends the header `Api-Revision: 2026-05-20`. There is no seed.
 - Response: images are in `steps[]` where `type == "model_output"`, each `content` item
   with `type == "image"` and base64 `data`. Layer decomposition returns several images
   in order (layer 0 first); SVG returns an `image/svg+xml` item plus a PNG preview.
@@ -68,6 +69,10 @@ All outputs carry a SynthID watermark and C2PA Content Credentials.
 - Upscale takes images only (any text is a 400) and no `aspect_ratio`.
 - Layer splits and 4K/8K at `high` thinking can take minutes: client timeout 300 s+.
 - Do not send `max_output_tokens`; `temperature` / `top_p` do nothing for images.
+- Layers have no `task`: the prompt asks for them. Output is 3 to 6 full-canvas RGBA
+  PNGs, same size as the input, element at its original position, nothing cropped;
+  layer 0 the inpainted background, then the elements in z-order. No names, boxes or
+  other metadata. Lettering comes back as pixels; use `svg_layering` for live text.
 - Layer tips from the docs: pass the source aspect ratio, name each element to separate
   ("background, main character, prop, title lettering"), and say not to re-center or
   crop. Layer 0 is regenerated over the whole frame, so blend it only inside a dilated
@@ -81,10 +86,10 @@ All outputs carry a SynthID watermark and C2PA Content Credentials.
    JPEG bytes at a `.png` URL even for `png`; imgen converts any non-PNG output).
    `resolution`, `transparent_background` and `thinking_level` go through `options`.
    `price` is Gemini's 1K list price ($0.0336) until Replicate publishes its own.
-2. **Gemini backend** next to the Replicate one, chosen per model (for example
-   `gemini:nano-banana-3`), token from `GEMINI_API_KEY`. httpx against the REST
-   endpoint keeps the dependency list as it is.
-3. **Operations beyond one image**, each returning a list of PNGs:
+2. **Gemini backend** (done) next to the Replicate one, chosen per model
+   (`gemini:nano-banana-3`, `Model.backend == "gemini"`), key from `GEMINI_API_KEY`.
+   httpx against the REST endpoint keeps the dependency list as it is.
+3. **Operations beyond one image** (done, `imgen.gemini`), each returning PNGs:
    `layers(image, elements=[...])`, `segment(image, subjects=[...])`,
    `edit_masked(image, mask, prompt)`, `upscale(images, size)`, `svg(prompt)`.
 4. **Cache key** gains resolution, background, task and thinking level; entries hold
