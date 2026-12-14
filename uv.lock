@@ -772,11 +772,11 @@ wheels = [
 
 [[package]]
 name = "zorilla"
-version = "0.2.7"
+version = "0.2.9"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/bf/ef/e3ee18e4df1435c2ca3e994b6ccbe771e129452db75cc3f8f82683457f80/zorilla-0.2.7.tar.gz", hash = "sha256:fec78b763f0d7f5390fb801c4ae39aa2f8756db3a0771a3527d5f413bea5221e", size = 164131, upload-time = "2026-11-26T10:00:13.897Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ad/3f/4b0060d875b671fa149bcacd2a22387fb5986cf9cb34efd7d6e2d7356fe0/zorilla-0.2.9.tar.gz", hash = "sha256:a52ad58e5f0f1e25afa7684e8ca6f29c01c291125bc194cd25961cd0a6bb7877", size = 165052, upload-time = "2026-12-13T23:58:14.691Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2c/7b/03cf2cfc6f0fc4cf447956e9b2de4f51a6ba86c58522fe8ba40f4abd0455/zorilla-0.2.7-py3-none-macosx_11_0_arm64.whl", hash = "sha256:d68a8961f12cddeff755a383efd5049cbcabbb0e98ad10ac4a99bb754ac1b970", size = 1211372, upload-time = "2026-11-26T10:00:09.665Z" },
-    { url = "https://files.pythonhosted.org/packages/d7/7f/eca1cfa3f6fb090aa7f8e122e1b787bd6cc673220dae5ba1d419545bc9b7/zorilla-0.2.7-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:a6988c369b5986d37337d3fc9e085314e8994189f2cfd7be1ef476a193436e74", size = 1410812, upload-time = "2026-11-26T10:00:11.137Z" },
-    { url = "https://files.pythonhosted.org/packages/9b/dc/ede61db201d9e8873b03d48b4c7064d73c219466992960c77ac9cc4a733f/zorilla-0.2.7-py3-none-win_amd64.whl", hash = "sha256:2cda806748bbb5c0d8d32f38384baf6e44c67c16992d977479447d64aec0d5de", size = 1280174, upload-time = "2026-11-26T10:00:12.611Z" },
+    { url = "https://files.pythonhosted.org/packages/30/08/3f54295838a6310c7d542265d1f2dd58dbbd5331d6ad839fb46aff4a7c46/zorilla-0.2.9-py3-none-macosx_11_0_arm64.whl", hash = "sha256:ac2530e4f3307f36304b546019597e320340729514697fdc35330edeb4a0c6cb", size = 1218859, upload-time = "2026-12-13T23:58:10.61Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/e4/448471e1dffaf80fdb15747fd046552bf4d83493a58efb05fb564ba76d3a/zorilla-0.2.9-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:6f98ac11f1edb7d92c1180f795fff872e7af07d84c61818d66e6229c4a38346c", size = 1419407, upload-time = "2026-12-13T23:58:11.955Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/79/005ffd72eec2833d0a5e4ee74cbb69ac1a2b8b3c99271f145982b57dbf9a/zorilla-0.2.9-py3-none-win_amd64.whl", hash = "sha256:656bacdd13975fbee4a3128909c19be474c5e8b3177b97087875751b11159ce7", size = 1289322, upload-time = "2026-12-13T23:58:13.243Z" },
 ]
